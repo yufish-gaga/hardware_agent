@@ -1,0 +1,118 @@
+{
+  "$defs": {
+    "ConsumerStatus": {
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "enum": [
+            "running",
+            "stale",
+            "missing",
+            "disabled"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "last_seen_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Last Seen At"
+        },
+        "active_workers": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Active Workers",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "state"
+      ],
+      "title": "ConsumerStatus",
+      "type": "object"
+    },
+    "QueueSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "counts": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Counts",
+          "type": "object"
+        },
+        "oldest_pending_age_seconds": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Oldest Pending Age Seconds",
+          "type": "number"
+        }
+      },
+      "title": "QueueSummary",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "status": {
+      "enum": [
+        "ready",
+        "degraded",
+        "unavailable"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "database": {
+      "title": "Database",
+      "type": "string"
+    },
+    "queue_backend": {
+      "enum": [
+        "postgres",
+        "celery"
+      ],
+      "title": "Queue Backend",
+      "type": "string"
+    },
+    "rag_enabled": {
+      "title": "Rag Enabled",
+      "type": "boolean"
+    },
+    "model_configured": {
+      "title": "Model Configured",
+      "type": "boolean"
+    },
+    "consumers": {
+      "additionalProperties": {
+        "$ref": "#/$defs/ConsumerStatus"
+      },
+      "title": "Consumers",
+      "type": "object"
+    },
+    "queues": {
+      "additionalProperties": {
+        "$ref": "#/$defs/QueueSummary"
+      },
+      "title": "Queues",
+      "type": "object"
+    }
+  },
+  "required": [
+    "status",
+    "database",
+    "queue_backend",
+    "rag_enabled",
+    "model_configured"
+  ],
+  "title": "PipelineHealth",
+  "type": "object"
+}

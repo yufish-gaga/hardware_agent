@@ -1,0 +1,56 @@
+{
+  "dataset_version": "1.2.0",
+  "seed": 20261012,
+  "start_time": "2026-10-09T09:00:00+08:00",
+  "tenant_id": "tenant_demo",
+  "vendors": [
+    "aurora",
+    "nebula"
+  ],
+  "robots_per_vendor": 1,
+  "scenarios": [
+    {
+      "name": "normal",
+      "duration_seconds": 10,
+      "rate_per_second": 2
+    },
+    {
+      "name": "motor_stall",
+      "duration_seconds": 10,
+      "rate_per_second": 2
+    },
+    {
+      "name": "motor_overheat",
+      "duration_seconds": 10,
+      "rate_per_second": 2
+    },
+    {
+      "name": "imu_drift",
+      "duration_seconds": 10,
+      "rate_per_second": 2
+    },
+    {
+      "name": "imu_impact",
+      "duration_seconds": 10,
+      "rate_per_second": 2
+    },
+    {
+      "name": "camera_frame_drop",
+      "duration_seconds": 10,
+      "rate_per_second": 2
+    },
+    {
+      "name": "cross_component_failure",
+      "duration_seconds": 10,
+      "rate_per_second": 2
+    }
+  ],
+  "transport": {
+    "burst_multiplier": 1,
+    "burst_fraction": 0,
+    "out_of_order_fraction": 0.1,
+    "duplicate_fraction": 0.1,
+    "catch_up_fraction": 0.1,
+    "catch_up_delay_seconds": 300
+  }
+}

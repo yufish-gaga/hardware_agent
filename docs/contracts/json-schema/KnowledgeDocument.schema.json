@@ -1,0 +1,236 @@
+{
+  "$defs": {
+    "DocumentSource": {
+      "additionalProperties": false,
+      "properties": {
+        "file_hash": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "File Hash",
+          "type": "string"
+        },
+        "media_type": {
+          "enum": [
+            "application/pdf",
+            "text/plain",
+            "text/markdown"
+          ],
+          "title": "Media Type",
+          "type": "string"
+        },
+        "pages": {
+          "items": {
+            "$ref": "#/$defs/SourcePage"
+          },
+          "maxItems": 100,
+          "title": "Pages",
+          "type": "array"
+        },
+        "extraction_version": {
+          "default": "1.0.0",
+          "title": "Extraction Version",
+          "type": "string"
+        },
+        "ocr_language": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ocr Language"
+        }
+      },
+      "required": [
+        "file_hash",
+        "media_type"
+      ],
+      "title": "DocumentSource",
+      "type": "object"
+    },
+    "FirmwareCompatibility": {
+      "additionalProperties": false,
+      "properties": {
+        "min_version": {
+          "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-[0-9A-Za-z.-]+)?$",
+          "title": "Min Version",
+          "type": "string"
+        },
+        "max_version_exclusive": {
+          "anyOf": [
+            {
+              "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-[0-9A-Za-z.-]+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Version Exclusive"
+        }
+      },
+      "required": [
+        "min_version"
+      ],
+      "title": "FirmwareCompatibility",
+      "type": "object"
+    },
+    "HardwareType": {
+      "enum": [
+        "motor",
+        "imu",
+        "camera"
+      ],
+      "title": "HardwareType",
+      "type": "string"
+    },
+    "SourcePage": {
+      "additionalProperties": false,
+      "properties": {
+        "page": {
+          "minimum": 1,
+          "title": "Page",
+          "type": "integer"
+        },
+        "line_start": {
+          "minimum": 1,
+          "title": "Line Start",
+          "type": "integer"
+        },
+        "line_end": {
+          "minimum": 1,
+          "title": "Line End",
+          "type": "integer"
+        },
+        "method": {
+          "enum": [
+            "text",
+            "ocr",
+            "empty"
+          ],
+          "title": "Method",
+          "type": "string"
+        }
+      },
+      "required": [
+        "page",
+        "line_start",
+        "line_end",
+        "method"
+      ],
+      "title": "SourcePage",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "tenant_id": {
+      "default": "tenant_demo",
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9_.:-]+$",
+      "title": "Tenant Id",
+      "type": "string"
+    },
+    "source": {
+      "maxLength": 500,
+      "minLength": 1,
+      "title": "Source",
+      "type": "string"
+    },
+    "source_version": {
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Source Version",
+      "type": "string"
+    },
+    "content": {
+      "maxLength": 200000,
+      "minLength": 1,
+      "title": "Content",
+      "type": "string"
+    },
+    "vendor": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9_.:-]+$",
+      "title": "Vendor",
+      "type": "string"
+    },
+    "hardware_type": {
+      "$ref": "#/$defs/HardwareType"
+    },
+    "model": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9_.:-]+$",
+      "title": "Model",
+      "type": "string"
+    },
+    "firmware": {
+      "$ref": "#/$defs/FirmwareCompatibility"
+    },
+    "source_incident_id": {
+      "anyOf": [
+        {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_.:-]+$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Source Incident Id"
+    },
+    "source_feedback": {
+      "anyOf": [
+        {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Source Feedback"
+    },
+    "source_metadata": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/DocumentSource"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "source",
+    "source_version",
+    "content",
+    "vendor",
+    "hardware_type",
+    "model",
+    "firmware"
+  ],
+  "title": "KnowledgeDocument",
+  "type": "object"
+}

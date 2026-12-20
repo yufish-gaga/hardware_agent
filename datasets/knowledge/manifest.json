@@ -1,0 +1,158 @@
+[
+  {
+    "tenant_id": "tenant_demo",
+    "vendor": "aurora",
+    "hardware_type": "motor",
+    "model": "AR-M1",
+    "firmware": {
+      "min_version": "1.2.0",
+      "max_version_exclusive": "2.0.0"
+    },
+    "source_version": "demo-1",
+    "content_path": "../vendor_docs/aurora_motor.md",
+    "source": "datasets/vendor_docs/aurora_motor.md"
+  },
+  {
+    "tenant_id": "tenant_demo",
+    "vendor": "aurora",
+    "hardware_type": "motor",
+    "model": "AR-M1",
+    "firmware": {
+      "min_version": "1.2.0",
+      "max_version_exclusive": "2.0.0"
+    },
+    "source_version": "demo-1",
+    "content_path": "aurora_motor.md",
+    "source": "datasets/knowledge/aurora_motor.md"
+  },
+  {
+    "tenant_id": "tenant_demo",
+    "vendor": "aurora",
+    "hardware_type": "imu",
+    "model": "AR-I1",
+    "firmware": {
+      "min_version": "1.2.0",
+      "max_version_exclusive": "2.0.0"
+    },
+    "source_version": "demo-1",
+    "content_path": "../vendor_docs/aurora_imu.md",
+    "source": "datasets/vendor_docs/aurora_imu.md"
+  },
+  {
+    "tenant_id": "tenant_demo",
+    "vendor": "aurora",
+    "hardware_type": "imu",
+    "model": "AR-I1",
+    "firmware": {
+      "min_version": "1.2.0",
+      "max_version_exclusive": "2.0.0"
+    },
+    "source_version": "demo-1",
+    "content_path": "aurora_imu.md",
+    "source": "datasets/knowledge/aurora_imu.md"
+  },
+  {
+    "tenant_id": "tenant_demo",
+    "vendor": "aurora",
+    "hardware_type": "camera",
+    "model": "AR-C1",
+    "firmware": {
+      "min_version": "1.2.0",
+      "max_version_exclusive": "2.0.0"
+    },
+    "source_version": "demo-1",
+    "content_path": "../vendor_docs/aurora_camera.md",
+    "source": "datasets/vendor_docs/aurora_camera.md"
+  },
+  {
+    "tenant_id": "tenant_demo",
+    "vendor": "aurora",
+    "hardware_type": "camera",
+    "model": "AR-C1",
+    "firmware": {
+      "min_version": "1.2.0",
+      "max_version_exclusive": "2.0.0"
+    },
+    "source_version": "demo-1",
+    "content_path": "aurora_camera.md",
+    "source": "datasets/knowledge/aurora_camera.md"
+  },
+  {
+    "tenant_id": "tenant_demo",
+    "vendor": "nebula",
+    "hardware_type": "motor",
+    "model": "NB-M7",
+    "firmware": {
+      "min_version": "2.1.0",
+      "max_version_exclusive": "3.0.0"
+    },
+    "source_version": "demo-1",
+    "content_path": "../vendor_docs/nebula_motor.md",
+    "source": "datasets/vendor_docs/nebula_motor.md"
+  },
+  {
+    "tenant_id": "tenant_demo",
+    "vendor": "nebula",
+    "hardware_type": "motor",
+    "model": "NB-M7",
+    "firmware": {
+      "min_version": "2.1.0",
+      "max_version_exclusive": "3.0.0"
+    },
+    "source_version": "demo-1",
+    "content_path": "nebula_motor.md",
+    "source": "datasets/knowledge/nebula_motor.md"
+  },
+  {
+    "tenant_id": "tenant_demo",
+    "vendor": "nebula",
+    "hardware_type": "imu",
+    "model": "NB-I7",
+    "firmware": {
+      "min_version": "2.1.0",
+      "max_version_exclusive": "3.0.0"
+    },
+    "source_version": "demo-1",
+    "content_path": "../vendor_docs/nebula_imu.md",
+    "source": "datasets/vendor_docs/nebula_imu.md"
+  },
+  {
+    "tenant_id": "tenant_demo",
+    "vendor": "nebula",
+    "hardware_type": "imu",
+    "model": "NB-I7",
+    "firmware": {
+      "min_version": "2.1.0",
+      "max_version_exclusive": "3.0.0"
+    },
+    "source_version": "demo-1",
+    "content_path": "nebula_imu.md",
+    "source": "datasets/knowledge/nebula_imu.md"
+  },
+  {
+    "tenant_id": "tenant_demo",
+    "vendor": "nebula",
+    "hardware_type": "camera",
+    "model": "NB-C7",
+    "firmware": {
+      "min_version": "2.1.0",
+      "max_version_exclusive": "3.0.0"
+    },
+    "source_version": "demo-1",
+    "content_path": "../vendor_docs/nebula_camera.md",
+    "source": "datasets/vendor_docs/nebula_camera.md"
+  },
+  {
+    "tenant_id": "tenant_demo",
+    "vendor": "nebula",
+    "hardware_type": "camera",
+    "model": "NB-C7",
+    "firmware": {
+      "min_version": "2.1.0",
+      "max_version_exclusive": "3.0.0"
+    },
+    "source_version": "demo-1",
+    "content_path": "nebula_camera.md",
+    "source": "datasets/knowledge/nebula_camera.md"
+  }
+]

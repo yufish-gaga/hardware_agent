@@ -1,0 +1,224 @@
+{
+  "$defs": {
+    "DocumentSource": {
+      "additionalProperties": false,
+      "properties": {
+        "file_hash": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "File Hash",
+          "type": "string"
+        },
+        "media_type": {
+          "enum": [
+            "application/pdf",
+            "text/plain",
+            "text/markdown"
+          ],
+          "title": "Media Type",
+          "type": "string"
+        },
+        "pages": {
+          "items": {
+            "$ref": "#/$defs/SourcePage"
+          },
+          "maxItems": 100,
+          "title": "Pages",
+          "type": "array"
+        },
+        "extraction_version": {
+          "default": "1.0.0",
+          "title": "Extraction Version",
+          "type": "string"
+        },
+        "ocr_language": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ocr Language"
+        }
+      },
+      "required": [
+        "file_hash",
+        "media_type"
+      ],
+      "title": "DocumentSource",
+      "type": "object"
+    },
+    "HardwareType": {
+      "enum": [
+        "motor",
+        "imu",
+        "camera"
+      ],
+      "title": "HardwareType",
+      "type": "string"
+    },
+    "PayloadContentType": {
+      "enum": [
+        "application/json",
+        "text/plain"
+      ],
+      "title": "PayloadContentType",
+      "type": "string"
+    },
+    "SourcePage": {
+      "additionalProperties": false,
+      "properties": {
+        "page": {
+          "minimum": 1,
+          "title": "Page",
+          "type": "integer"
+        },
+        "line_start": {
+          "minimum": 1,
+          "title": "Line Start",
+          "type": "integer"
+        },
+        "line_end": {
+          "minimum": 1,
+          "title": "Line End",
+          "type": "integer"
+        },
+        "method": {
+          "enum": [
+            "text",
+            "ocr",
+            "empty"
+          ],
+          "title": "Method",
+          "type": "string"
+        }
+      },
+      "required": [
+        "page",
+        "line_start",
+        "line_end",
+        "method"
+      ],
+      "title": "SourcePage",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "filename": {
+      "maxLength": 255,
+      "minLength": 1,
+      "title": "Filename",
+      "type": "string"
+    },
+    "file_base64": {
+      "maxLength": 14000000,
+      "minLength": 1,
+      "title": "File Base64",
+      "type": "string"
+    },
+    "media_type": {
+      "default": "application/pdf",
+      "enum": [
+        "application/pdf",
+        "text/plain",
+        "text/markdown"
+      ],
+      "title": "Media Type",
+      "type": "string"
+    },
+    "use_ocr": {
+      "default": true,
+      "title": "Use Ocr",
+      "type": "boolean"
+    },
+    "ocr_language": {
+      "default": "chi_sim+eng",
+      "enum": [
+        "eng",
+        "chi_sim+eng"
+      ],
+      "title": "Ocr Language",
+      "type": "string"
+    },
+    "tenant_id": {
+      "default": "tenant_demo",
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9_.:-]+$",
+      "title": "Tenant Id",
+      "type": "string"
+    },
+    "content": {
+      "default": "",
+      "maxLength": 200000,
+      "title": "Content",
+      "type": "string"
+    },
+    "vendor": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9_.:-]+$",
+      "title": "Vendor",
+      "type": "string"
+    },
+    "hardware_type": {
+      "$ref": "#/$defs/HardwareType"
+    },
+    "model": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9_.:-]+$",
+      "title": "Model",
+      "type": "string"
+    },
+    "firmware": {
+      "pattern": "^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?$",
+      "title": "Firmware",
+      "type": "string"
+    },
+    "content_type": {
+      "$ref": "#/$defs/PayloadContentType"
+    },
+    "sample_payloads": {
+      "items": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "additionalProperties": true,
+            "type": "object"
+          }
+        ]
+      },
+      "maxItems": 20,
+      "title": "Sample Payloads",
+      "type": "array"
+    },
+    "source_metadata": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/DocumentSource"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "filename",
+    "file_base64",
+    "vendor",
+    "hardware_type",
+    "model",
+    "firmware",
+    "content_type"
+  ],
+  "title": "VendorDocumentFileUpload",
+  "type": "object"
+}

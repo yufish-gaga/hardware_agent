@@ -1,0 +1,31 @@
+groups:
+  - name: robolog-slo
+    rules:
+      - alert: RoboLogProcessingFailureRatioHigh
+        expr: |
+          sum(rate(robolog_processing_duration_milliseconds_count{result="failed"}[5m]))
+          /
+          clamp_min(sum(rate(robolog_processing_duration_milliseconds_count[5m])), 0.001)
+          > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: More than 5% of queued logs are failing
+      - alert: RoboLogProcessingP95TooSlow
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le) (rate(robolog_processing_duration_milliseconds_bucket[5m]))
+          ) > 2000
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: Non-LLM queued-log processing P95 exceeds 2 seconds
+      - alert: RoboLogTelemetryCollectorDown
+        expr: up{job="otel-collector"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: OpenTelemetry Collector metrics endpoint is unavailable

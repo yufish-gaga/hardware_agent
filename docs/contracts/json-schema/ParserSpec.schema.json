@@ -1,0 +1,481 @@
+{
+  "$defs": {
+    "EventRuleSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "rule_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_.:-]+$",
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "event_type": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_.:-]+$",
+          "title": "Event Type",
+          "type": "string"
+        },
+        "field": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_.:-]+$",
+          "title": "Field",
+          "type": "string"
+        },
+        "operation": {
+          "enum": [
+            "gt",
+            "gte",
+            "lt",
+            "lte",
+            "eq",
+            "in"
+          ],
+          "title": "Operation",
+          "type": "string"
+        },
+        "threshold": {
+          "title": "Threshold"
+        },
+        "severity": {
+          "$ref": "#/$defs/Severity"
+        },
+        "message": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "rule_id",
+        "event_type",
+        "field",
+        "operation",
+        "threshold",
+        "severity",
+        "message"
+      ],
+      "title": "EventRuleSpec",
+      "type": "object"
+    },
+    "ExtractorSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "target": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_.:-]+$",
+          "title": "Target",
+          "type": "string"
+        },
+        "source": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        },
+        "method": {
+          "enum": [
+            "json_path",
+            "regex",
+            "literal"
+          ],
+          "title": "Method",
+          "type": "string"
+        },
+        "value_type": {
+          "enum": [
+            "string",
+            "integer",
+            "number",
+            "boolean",
+            "datetime"
+          ],
+          "title": "Value Type",
+          "type": "string"
+        },
+        "required": {
+          "default": true,
+          "title": "Required",
+          "type": "boolean"
+        },
+        "default": {
+          "anyOf": [
+            {},
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Default"
+        }
+      },
+      "required": [
+        "target",
+        "source",
+        "method",
+        "value_type"
+      ],
+      "title": "ExtractorSpec",
+      "type": "object"
+    },
+    "FirmwareCompatibility": {
+      "additionalProperties": false,
+      "properties": {
+        "min_version": {
+          "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-[0-9A-Za-z.-]+)?$",
+          "title": "Min Version",
+          "type": "string"
+        },
+        "max_version_exclusive": {
+          "anyOf": [
+            {
+              "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-[0-9A-Za-z.-]+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Version Exclusive"
+        }
+      },
+      "required": [
+        "min_version"
+      ],
+      "title": "FirmwareCompatibility",
+      "type": "object"
+    },
+    "FramingSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "default": "single",
+          "enum": [
+            "single",
+            "line"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "encoding": {
+          "const": "utf-8",
+          "default": "utf-8",
+          "title": "Encoding",
+          "type": "string"
+        },
+        "max_bytes": {
+          "default": 65536,
+          "exclusiveMinimum": 0,
+          "maximum": 1048576,
+          "title": "Max Bytes",
+          "type": "integer"
+        }
+      },
+      "title": "FramingSpec",
+      "type": "object"
+    },
+    "HardwareType": {
+      "enum": [
+        "motor",
+        "imu",
+        "camera"
+      ],
+      "title": "HardwareType",
+      "type": "string"
+    },
+    "ParserMatcher": {
+      "additionalProperties": false,
+      "properties": {
+        "vendor": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_.:-]+$",
+          "title": "Vendor",
+          "type": "string"
+        },
+        "hardware_type": {
+          "$ref": "#/$defs/HardwareType"
+        },
+        "model_pattern": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Model Pattern",
+          "type": "string"
+        },
+        "firmware": {
+          "$ref": "#/$defs/FirmwareCompatibility"
+        },
+        "content_type": {
+          "$ref": "#/$defs/PayloadContentType"
+        }
+      },
+      "required": [
+        "vendor",
+        "hardware_type",
+        "model_pattern",
+        "firmware",
+        "content_type"
+      ],
+      "title": "ParserMatcher",
+      "type": "object"
+    },
+    "ParserMetadata": {
+      "additionalProperties": false,
+      "properties": {
+        "parser_id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_.:-]+$",
+          "title": "Parser Id",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "version": {
+          "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-[0-9A-Za-z.-]+)?$",
+          "title": "Version",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "1.0",
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "description": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "author": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Author",
+          "type": "string"
+        }
+      },
+      "required": [
+        "parser_id",
+        "name",
+        "version",
+        "description",
+        "author"
+      ],
+      "title": "ParserMetadata",
+      "type": "object"
+    },
+    "ParserTestCase": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_.:-]+$",
+          "title": "Name",
+          "type": "string"
+        },
+        "input_payload": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "additionalProperties": true,
+              "type": "object"
+            }
+          ],
+          "title": "Input Payload"
+        },
+        "expected_attributes": {
+          "additionalProperties": true,
+          "title": "Expected Attributes",
+          "type": "object"
+        },
+        "expected_error_codes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Expected Error Codes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "input_payload"
+      ],
+      "title": "ParserTestCase",
+      "type": "object"
+    },
+    "PayloadContentType": {
+      "enum": [
+        "application/json",
+        "text/plain"
+      ],
+      "title": "PayloadContentType",
+      "type": "string"
+    },
+    "Severity": {
+      "enum": [
+        "trace",
+        "debug",
+        "info",
+        "warn",
+        "error",
+        "critical"
+      ],
+      "title": "Severity",
+      "type": "string"
+    },
+    "TransformSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_.:-]+$",
+          "title": "Field",
+          "type": "string"
+        },
+        "operation": {
+          "enum": [
+            "scale",
+            "offset",
+            "lowercase",
+            "uppercase",
+            "enum_map"
+          ],
+          "title": "Operation",
+          "type": "string"
+        },
+        "arguments": {
+          "additionalProperties": true,
+          "title": "Arguments",
+          "type": "object"
+        }
+      },
+      "required": [
+        "field",
+        "operation"
+      ],
+      "title": "TransformSpec",
+      "type": "object"
+    },
+    "ValidationSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_.:-]+$",
+          "title": "Field",
+          "type": "string"
+        },
+        "operation": {
+          "enum": [
+            "range",
+            "enum",
+            "regex",
+            "required"
+          ],
+          "title": "Operation",
+          "type": "string"
+        },
+        "arguments": {
+          "additionalProperties": true,
+          "title": "Arguments",
+          "type": "object"
+        },
+        "error_code": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Error Code",
+          "type": "string"
+        }
+      },
+      "required": [
+        "field",
+        "operation",
+        "error_code"
+      ],
+      "title": "ValidationSpec",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "metadata": {
+      "$ref": "#/$defs/ParserMetadata"
+    },
+    "matchers": {
+      "items": {
+        "$ref": "#/$defs/ParserMatcher"
+      },
+      "minItems": 1,
+      "title": "Matchers",
+      "type": "array"
+    },
+    "framing": {
+      "$ref": "#/$defs/FramingSpec"
+    },
+    "extractors": {
+      "items": {
+        "$ref": "#/$defs/ExtractorSpec"
+      },
+      "minItems": 1,
+      "title": "Extractors",
+      "type": "array"
+    },
+    "transforms": {
+      "items": {
+        "$ref": "#/$defs/TransformSpec"
+      },
+      "title": "Transforms",
+      "type": "array"
+    },
+    "validations": {
+      "items": {
+        "$ref": "#/$defs/ValidationSpec"
+      },
+      "title": "Validations",
+      "type": "array"
+    },
+    "event_rules": {
+      "items": {
+        "$ref": "#/$defs/EventRuleSpec"
+      },
+      "title": "Event Rules",
+      "type": "array"
+    },
+    "test_cases": {
+      "items": {
+        "$ref": "#/$defs/ParserTestCase"
+      },
+      "minItems": 1,
+      "title": "Test Cases",
+      "type": "array"
+    },
+    "compatibility": {
+      "additionalProperties": true,
+      "title": "Compatibility",
+      "type": "object"
+    }
+  },
+  "required": [
+    "metadata",
+    "matchers",
+    "extractors",
+    "test_cases"
+  ],
+  "title": "ParserSpec",
+  "type": "object"
+}

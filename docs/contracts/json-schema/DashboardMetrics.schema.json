@@ -1,0 +1,267 @@
+{
+  "$defs": {
+    "ConsumerStatus": {
+      "additionalProperties": false,
+      "properties": {
+        "state": {
+          "enum": [
+            "running",
+            "stale",
+            "missing",
+            "disabled"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "last_seen_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Last Seen At"
+        },
+        "active_workers": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Active Workers",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "state"
+      ],
+      "title": "ConsumerStatus",
+      "type": "object"
+    },
+    "LatencySummary": {
+      "additionalProperties": false,
+      "properties": {
+        "p50_ms": {
+          "minimum": 0,
+          "title": "P50 Ms",
+          "type": "number"
+        },
+        "p95_ms": {
+          "minimum": 0,
+          "title": "P95 Ms",
+          "type": "number"
+        },
+        "p99_ms": {
+          "minimum": 0,
+          "title": "P99 Ms",
+          "type": "number"
+        }
+      },
+      "required": [
+        "p50_ms",
+        "p95_ms",
+        "p99_ms"
+      ],
+      "title": "LatencySummary",
+      "type": "object"
+    },
+    "ModelUsageSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "calls": {
+          "minimum": 0,
+          "title": "Calls",
+          "type": "integer"
+        },
+        "input_tokens": {
+          "minimum": 0,
+          "title": "Input Tokens",
+          "type": "integer"
+        },
+        "output_tokens": {
+          "minimum": 0,
+          "title": "Output Tokens",
+          "type": "integer"
+        },
+        "estimated_cost_usd": {
+          "minimum": 0,
+          "title": "Estimated Cost Usd",
+          "type": "number"
+        },
+        "pricing_configured": {
+          "title": "Pricing Configured",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "calls",
+        "input_tokens",
+        "output_tokens",
+        "estimated_cost_usd",
+        "pricing_configured"
+      ],
+      "title": "ModelUsageSummary",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "consumers": {
+      "additionalProperties": {
+        "$ref": "#/$defs/ConsumerStatus"
+      },
+      "title": "Consumers",
+      "type": "object"
+    },
+    "model_configured": {
+      "default": false,
+      "title": "Model Configured",
+      "type": "boolean"
+    },
+    "rag_enabled": {
+      "default": false,
+      "title": "Rag Enabled",
+      "type": "boolean"
+    },
+    "queue_backend": {
+      "default": "postgres",
+      "enum": [
+        "postgres",
+        "celery"
+      ],
+      "title": "Queue Backend",
+      "type": "string"
+    },
+    "knowledge_index_jobs": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Knowledge Index Jobs",
+      "type": "object"
+    },
+    "knowledge_index_oldest_pending_age_seconds": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Knowledge Index Oldest Pending Age Seconds",
+      "type": "number"
+    },
+    "accepted_logs": {
+      "minimum": 0,
+      "title": "Accepted Logs",
+      "type": "integer"
+    },
+    "pending_jobs": {
+      "minimum": 0,
+      "title": "Pending Jobs",
+      "type": "integer"
+    },
+    "processing_jobs": {
+      "minimum": 0,
+      "title": "Processing Jobs",
+      "type": "integer"
+    },
+    "succeeded_jobs": {
+      "minimum": 0,
+      "title": "Succeeded Jobs",
+      "type": "integer"
+    },
+    "failed_jobs": {
+      "minimum": 0,
+      "title": "Failed Jobs",
+      "type": "integer"
+    },
+    "dead_letter_jobs": {
+      "minimum": 0,
+      "title": "Dead Letter Jobs",
+      "type": "integer"
+    },
+    "retrying_jobs": {
+      "minimum": 0,
+      "title": "Retrying Jobs",
+      "type": "integer"
+    },
+    "oldest_pending_age_seconds": {
+      "minimum": 0,
+      "title": "Oldest Pending Age Seconds",
+      "type": "number"
+    },
+    "worker_last_seen_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Worker Last Seen At"
+    },
+    "diagnosis_jobs": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Diagnosis Jobs",
+      "type": "object"
+    },
+    "diagnosis_oldest_pending_age_seconds": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Diagnosis Oldest Pending Age Seconds",
+      "type": "number"
+    },
+    "canonical_logs": {
+      "minimum": 0,
+      "title": "Canonical Logs",
+      "type": "integer"
+    },
+    "candidate_events": {
+      "minimum": 0,
+      "title": "Candidate Events",
+      "type": "integer"
+    },
+    "incidents": {
+      "minimum": 0,
+      "title": "Incidents",
+      "type": "integer"
+    },
+    "parse_success_rate": {
+      "maximum": 1,
+      "minimum": 0,
+      "title": "Parse Success Rate",
+      "type": "number"
+    },
+    "throughput_logs_per_second": {
+      "minimum": 0,
+      "title": "Throughput Logs Per Second",
+      "type": "number"
+    },
+    "latency": {
+      "$ref": "#/$defs/LatencySummary"
+    },
+    "model_usage": {
+      "$ref": "#/$defs/ModelUsageSummary"
+    }
+  },
+  "required": [
+    "accepted_logs",
+    "pending_jobs",
+    "processing_jobs",
+    "succeeded_jobs",
+    "failed_jobs",
+    "dead_letter_jobs",
+    "retrying_jobs",
+    "oldest_pending_age_seconds",
+    "canonical_logs",
+    "candidate_events",
+    "incidents",
+    "parse_success_rate",
+    "throughput_logs_per_second",
+    "latency",
+    "model_usage"
+  ],
+  "title": "DashboardMetrics",
+  "type": "object"
+}

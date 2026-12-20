@@ -1,0 +1,285 @@
+{
+  "$defs": {
+    "ErrorCode": {
+      "enum": [
+        "INVALID_ENVELOPE",
+        "UNSUPPORTED_SCHEMA_VERSION",
+        "DEVICE_IDENTITY_MISSING",
+        "OPERATOR_NOT_FOUND",
+        "OPERATOR_INCOMPATIBLE",
+        "PARSE_FAILED",
+        "REQUIRED_FIELD_MISSING",
+        "INVALID_FIELD_TYPE",
+        "VALUE_OUT_OF_RANGE",
+        "UNKNOWN_ENUM_VALUE",
+        "DOCUMENT_NOT_FOUND",
+        "AGENT_UNAVAILABLE",
+        "AGENT_RUN_NOT_FOUND",
+        "DUPLICATE_LOG",
+        "SEQUENCE_GAP",
+        "CLOCK_ROLLBACK",
+        "INTERNAL_ERROR"
+      ],
+      "title": "ErrorCode",
+      "type": "string"
+    },
+    "ErrorDetail": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/ErrorCode"
+        },
+        "message": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Message",
+          "type": "string"
+        },
+        "field": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Field"
+        },
+        "context": {
+          "additionalProperties": true,
+          "title": "Context",
+          "type": "object"
+        },
+        "retryable": {
+          "default": false,
+          "title": "Retryable",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "title": "ErrorDetail",
+      "type": "object"
+    },
+    "HardwareType": {
+      "enum": [
+        "motor",
+        "imu",
+        "camera"
+      ],
+      "title": "HardwareType",
+      "type": "string"
+    },
+    "ParseStatus": {
+      "enum": [
+        "success",
+        "partial",
+        "failed"
+      ],
+      "title": "ParseStatus",
+      "type": "string"
+    },
+    "Severity": {
+      "enum": [
+        "trace",
+        "debug",
+        "info",
+        "warn",
+        "error",
+        "critical"
+      ],
+      "title": "Severity",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "log_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9_.:-]+$",
+      "title": "Log Id",
+      "type": "string"
+    },
+    "raw_log_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9_.:-]+$",
+      "title": "Raw Log Id",
+      "type": "string"
+    },
+    "tenant_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9_.:-]+$",
+      "title": "Tenant Id",
+      "type": "string"
+    },
+    "robot_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9_.:-]+$",
+      "title": "Robot Id",
+      "type": "string"
+    },
+    "component_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9_.:-]+$",
+      "title": "Component Id",
+      "type": "string"
+    },
+    "hardware_type": {
+      "$ref": "#/$defs/HardwareType"
+    },
+    "vendor": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9_.:-]+$",
+      "title": "Vendor",
+      "type": "string"
+    },
+    "model": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9_.:-]+$",
+      "title": "Model",
+      "type": "string"
+    },
+    "firmware": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9_.:-]+$",
+      "title": "Firmware",
+      "type": "string"
+    },
+    "event_time": {
+      "format": "date-time",
+      "title": "Event Time",
+      "type": "string"
+    },
+    "observed_time": {
+      "format": "date-time",
+      "title": "Observed Time",
+      "type": "string"
+    },
+    "sequence_no": {
+      "minimum": 0,
+      "title": "Sequence No",
+      "type": "integer"
+    },
+    "severity": {
+      "$ref": "#/$defs/Severity"
+    },
+    "body": {
+      "maxLength": 16384,
+      "minLength": 1,
+      "title": "Body",
+      "type": "string"
+    },
+    "attributes": {
+      "additionalProperties": true,
+      "title": "Attributes",
+      "type": "object"
+    },
+    "trace_id": {
+      "anyOf": [
+        {
+          "pattern": "^[a-f0-9]{32}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Trace Id"
+    },
+    "span_id": {
+      "anyOf": [
+        {
+          "pattern": "^[a-f0-9]{16}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Span Id"
+    },
+    "raw_object_uri": {
+      "anyOf": [
+        {
+          "maxLength": 2048,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Raw Object Uri"
+    },
+    "raw_hash": {
+      "pattern": "^[a-f0-9]{64}$",
+      "title": "Raw Hash",
+      "type": "string"
+    },
+    "operator_id": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9_.:-]+$",
+      "title": "Operator Id",
+      "type": "string"
+    },
+    "operator_version": {
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-[0-9A-Za-z.-]+)?$",
+      "title": "Operator Version",
+      "type": "string"
+    },
+    "parse_status": {
+      "$ref": "#/$defs/ParseStatus"
+    },
+    "parse_errors": {
+      "items": {
+        "$ref": "#/$defs/ErrorDetail"
+      },
+      "title": "Parse Errors",
+      "type": "array"
+    }
+  },
+  "required": [
+    "log_id",
+    "raw_log_id",
+    "tenant_id",
+    "robot_id",
+    "component_id",
+    "hardware_type",
+    "vendor",
+    "model",
+    "firmware",
+    "event_time",
+    "observed_time",
+    "sequence_no",
+    "severity",
+    "body",
+    "raw_hash",
+    "operator_id",
+    "operator_version",
+    "parse_status"
+  ],
+  "title": "CanonicalLog",
+  "type": "object"
+}

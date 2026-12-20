@@ -1,0 +1,93 @@
+[build-system]
+requires = ["setuptools>=75", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "robolog-sentinel"
+version = "0.10.0"
+description = "Multi-vendor robot hardware log analysis platform"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+  "alembic>=1.17,<2",
+  "asyncpg>=0.30,<1",
+  "fastapi>=0.118,<1",
+  "httpx>=0.28,<1",
+  "langgraph>=1.0,<2",
+  "langgraph-checkpoint-postgres>=3.0,<4",
+  "opentelemetry-api>=1.38,<2",
+  "opentelemetry-exporter-otlp-proto-http>=1.38,<2",
+  "opentelemetry-instrumentation-fastapi>=0.59b0,<1",
+  "opentelemetry-instrumentation-httpx>=0.59b0,<1",
+  "opentelemetry-sdk>=1.38,<2",
+  "psycopg[binary]>=3.2,<4",
+  "pydantic>=2.12,<3",
+  "sqlalchemy[asyncio]>=2.0.44,<3",
+  "uvicorn>=0.37,<1",
+]
+
+[project.optional-dependencies]
+documents = ["pypdf>=6.4,<7"]
+queue = ["celery>=5.6,<6"]
+dev = [
+  "pypdf>=6.4,<7",
+  "celery>=5.6,<6",
+  "aiosqlite>=0.21,<1",
+  "hypothesis>=6.140,<7",
+  "mypy>=1.18,<2",
+  "pytest>=9,<10",
+  "pytest-cov>=7,<8",
+  "ruff>=0.14,<1",
+]
+rag = ["sentence-transformers==5.1.2"]
+streaming = [
+  "aiokafka>=0.12,<1",
+]
+
+[project.scripts]
+robolog-sim = "robolog_sentinel_simulator.cli:main"
+robolog-api = "robolog_sentinel_control_api.cli:main"
+robolog-knowledge = "robolog_sentinel_knowledge.cli:main"
+robolog-celery-worker = "robolog_sentinel_diagnosis_worker.queue:worker_main"
+robolog-dispatcher = "robolog_sentinel_diagnosis_worker.dispatcher:main"
+robolog-diagnosis-worker = "robolog_sentinel_diagnosis_worker.cli:main"
+robolog-worker = "robolog_sentinel_log_worker.cli:main"
+robolog-eval = "robolog_sentinel_evaluation.cli:main"
+robolog-stream-worker = "robolog_sentinel_stream_worker.worker:main"
+robolog-stream-eval = "robolog_sentinel_stream_worker.cli:main"
+
+[tool.setuptools]
+package-dir = {"robolog_sentinel_knowledge" = "packages/knowledge/src/robolog_sentinel_knowledge", "robolog_sentinel_diagnosis_worker" = "apps/diagnosis_worker/src/robolog_sentinel_diagnosis_worker", "robolog_sentinel_schemas" = "packages/schemas/src/robolog_sentinel_schemas", "robolog_sentinel_operator_sdk" = "packages/operator_sdk/src/robolog_sentinel_operator_sdk", "robolog_sentinel_detectors" = "packages/detectors/src/robolog_sentinel_detectors", "robolog_sentinel_correlation" = "packages/correlation/src/robolog_sentinel_correlation", "robolog_sentinel_observability" = "packages/observability/src/robolog_sentinel_observability", "robolog_sentinel_evaluation" = "packages/evaluation/src/robolog_sentinel_evaluation", "robolog_sentinel_model_gateway" = "packages/model_gateway/src/robolog_sentinel_model_gateway", "robolog_sentinel_simulator" = "apps/simulator/src/robolog_sentinel_simulator", "robolog_sentinel_control_api" = "apps/control_api/src/robolog_sentinel_control_api", "robolog_sentinel_log_worker" = "apps/log_worker/src/robolog_sentinel_log_worker", "robolog_sentinel_stream_worker" = "apps/stream_worker/src/robolog_sentinel_stream_worker", "robolog_sentinel_event_worker" = "apps/event_worker/src/robolog_sentinel_event_worker", "robolog_sentinel_agent_a" = "apps/agent_a/src/robolog_sentinel_agent_a", "robolog_sentinel_agent_b" = "apps/agent_b/src/robolog_sentinel_agent_b", "robolog_sentinel_web" = "apps/web/src/robolog_sentinel_web"}
+
+[tool.setuptools.packages.find]
+where = ["packages/knowledge/src", "packages/schemas/src", "packages/operator_sdk/src", "packages/detectors/src", "packages/correlation/src", "packages/observability/src", "packages/evaluation/src", "packages/model_gateway/src", "apps/simulator/src", "apps/control_api/src", "apps/diagnosis_worker/src", "apps/log_worker/src", "apps/stream_worker/src", "apps/event_worker/src", "apps/agent_a/src", "apps/agent_b/src", "apps/web/src"]
+
+[tool.pytest.ini_options]
+addopts = "-ra --strict-config --strict-markers"
+testpaths = ["tests"]
+pythonpath = ["packages/knowledge/src", "packages/schemas/src", "packages/operator_sdk/src", "packages/detectors/src", "packages/correlation/src", "packages/observability/src", "packages/evaluation/src", "packages/model_gateway/src", "apps/simulator/src", "apps/control_api/src", "apps/diagnosis_worker/src", "apps/log_worker/src", "apps/stream_worker/src", "apps/event_worker/src", "apps/agent_a/src", "apps/agent_b/src", "apps/web/src"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["packages/knowledge/src", "packages/schemas/src", "packages/operator_sdk/src", "packages/detectors/src", "packages/correlation/src", "packages/observability/src", "packages/evaluation/src", "packages/model_gateway/src", "apps/simulator/src", "apps/control_api/src", "apps/diagnosis_worker/src", "apps/log_worker/src", "apps/stream_worker/src", "apps/event_worker/src", "apps/agent_a/src", "apps/agent_b/src", "apps/web/src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "RUF"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+packages = ["robolog_sentinel_knowledge", "robolog_sentinel_schemas", "robolog_sentinel_operator_sdk", "robolog_sentinel_detectors", "robolog_sentinel_correlation", "robolog_sentinel_observability", "robolog_sentinel_evaluation", "robolog_sentinel_model_gateway", "robolog_sentinel_simulator", "robolog_sentinel_control_api", "robolog_sentinel_diagnosis_worker", "robolog_sentinel_log_worker", "robolog_sentinel_stream_worker", "robolog_sentinel_event_worker", "robolog_sentinel_agent_a", "robolog_sentinel_agent_b", "robolog_sentinel_web"]
+mypy_path = ["packages/knowledge/src", "packages/schemas/src", "packages/operator_sdk/src", "packages/detectors/src", "packages/correlation/src", "packages/observability/src", "packages/evaluation/src", "packages/model_gateway/src", "apps/simulator/src", "apps/control_api/src", "apps/diagnosis_worker/src", "apps/log_worker/src", "apps/stream_worker/src", "apps/event_worker/src", "apps/agent_a/src", "apps/agent_b/src", "apps/web/src"]
+plugins = ["pydantic.mypy"]
+
+[tool.coverage.run]
+source = ["robolog_sentinel_knowledge", "robolog_sentinel_schemas", "robolog_sentinel_operator_sdk", "robolog_sentinel_detectors", "robolog_sentinel_correlation", "robolog_sentinel_observability", "robolog_sentinel_evaluation", "robolog_sentinel_model_gateway", "robolog_sentinel_simulator", "robolog_sentinel_control_api", "robolog_sentinel_diagnosis_worker", "robolog_sentinel_log_worker", "robolog_sentinel_stream_worker", "robolog_sentinel_event_worker", "robolog_sentinel_agent_a", "robolog_sentinel_agent_b", "robolog_sentinel_web"]
+
+[tool.coverage.report]
+fail_under = 85
+show_missing = true

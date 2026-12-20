@@ -1,0 +1,50 @@
+# Explicit queue backend; run with -f compose.yaml -f compose.celery.yaml --profile celery.
+services:
+  api:
+    environment:
+      ROBOLOG_QUEUE_BACKEND: celery
+      ROBOLOG_CELERY_BROKER_URL: "amqp://robolog:${ROBOLOG_RABBITMQ_PASSWORD:-robolog}@rabbitmq:5672//"
+
+  diagnosis-worker:
+    profiles: [postgres-diagnosis]
+
+  rabbitmq:
+    image: rabbitmq:4.1.0-management
+    profiles: [celery]
+    environment:
+      RABBITMQ_DEFAULT_USER: robolog
+      RABBITMQ_DEFAULT_PASS: "${ROBOLOG_RABBITMQ_PASSWORD:-robolog}"
+    healthcheck:
+      test: [CMD, rabbitmq-diagnostics, -q, ping]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    ports:
+      - "127.0.0.1:${ROBOLOG_RABBITMQ_PORT:-5672}:5672"
+      - "127.0.0.1:${ROBOLOG_RABBITMQ_UI_PORT:-15672}:15672"
+    volumes:
+      - robolog-rabbitmq:/var/lib/rabbitmq
+
+  celery-worker:
+    extends:
+      service: diagnosis-worker
+    profiles: [celery]
+    command: [robolog-celery-worker]
+    build:
+      args:
+        ROBOLOG_INSTALL_EXTRAS: "${ROBOLOG_CELERY_EXTRAS:-queue}"
+    environment:
+      ROBOLOG_QUEUE_BACKEND: celery
+      ROBOLOG_CELERY_BROKER_URL: "amqp://robolog:${ROBOLOG_RABBITMQ_PASSWORD:-robolog}@rabbitmq:5672//"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  dispatcher:
+    extends:
+      service: celery-worker
+    profiles: [celery]
+    command: [robolog-dispatcher]
+
+volumes:
+  robolog-rabbitmq:

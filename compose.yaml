@@ -1,0 +1,260 @@
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.1-pg17
+    environment:
+      POSTGRES_DB: robolog
+      POSTGRES_USER: robolog
+      POSTGRES_PASSWORD: robolog
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U robolog -d robolog"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - robolog-postgres-vector:/var/lib/postgresql/data
+    ports:
+      - "${ROBOLOG_POSTGRES_PORT:-5432}:5432"
+
+  api:
+    build:
+      context: .
+      args:
+        ROBOLOG_INSTALL_EXTRAS: documents
+        ROBOLOG_ENABLE_OCR: "${ROBOLOG_ENABLE_OCR:-false}"
+    environment: &robolog-environment
+      ROBOLOG_DATABASE_URL: postgresql+asyncpg://robolog:robolog@postgres:5432/robolog
+      ROBOLOG_INITIALIZE_DATABASE: "false"
+      ROBOLOG_EMBEDDED_WORKER: "false"
+      ROBOLOG_RERANKER_ENABLED: "${ROBOLOG_RERANKER_ENABLED:-false}"
+      ROBOLOG_VECTOR_SEARCH: "${ROBOLOG_VECTOR_SEARCH:-exact}"
+      ROBOLOG_RAG_ENABLED: "${ROBOLOG_RAG_ENABLED:-false}"
+      ROBOLOG_MODEL_BASE_URL: "${ROBOLOG_MODEL_BASE_URL:-}"
+      ROBOLOG_MODEL_API_KEY: "${ROBOLOG_MODEL_API_KEY:-}"
+      ROBOLOG_MODEL_NAME: "${ROBOLOG_MODEL_NAME:-}"
+      ROBOLOG_MODEL_INPUT_COST_PER_MILLION: "${ROBOLOG_MODEL_INPUT_COST_PER_MILLION:-0}"
+      ROBOLOG_MODEL_OUTPUT_COST_PER_MILLION: "${ROBOLOG_MODEL_OUTPUT_COST_PER_MILLION:-0}"
+      ROBOLOG_MODEL_TIMEOUT_SECONDS: "${ROBOLOG_MODEL_TIMEOUT_SECONDS:-60}"
+      ROBOLOG_MODEL_MAX_ATTEMPTS: "${ROBOLOG_MODEL_MAX_ATTEMPTS:-3}"
+      ROBOLOG_MODEL_MAX_CONCURRENCY: "${ROBOLOG_MODEL_MAX_CONCURRENCY:-4}"
+      ROBOLOG_MODEL_RETRY_BASE_SECONDS: "${ROBOLOG_MODEL_RETRY_BASE_SECONDS:-0.25}"
+      ROBOLOG_MODEL_CIRCUIT_FAILURE_THRESHOLD: "${ROBOLOG_MODEL_CIRCUIT_FAILURE_THRESHOLD:-5}"
+      ROBOLOG_MODEL_CIRCUIT_COOLDOWN_SECONDS: "${ROBOLOG_MODEL_CIRCUIT_COOLDOWN_SECONDS:-30}"
+      ROBOLOG_WORKER_LEASE_SECONDS: "${ROBOLOG_WORKER_LEASE_SECONDS:-30}"
+      ROBOLOG_WORKER_MAX_ATTEMPTS: "${ROBOLOG_WORKER_MAX_ATTEMPTS:-3}"
+      ROBOLOG_WORKER_RETRY_BASE_SECONDS: "${ROBOLOG_WORKER_RETRY_BASE_SECONDS:-1}"
+      ROBOLOG_WORKER_HEARTBEAT_SECONDS: "${ROBOLOG_WORKER_HEARTBEAT_SECONDS:-5}"
+      ROBOLOG_DEPLOYMENT_ENVIRONMENT: "${ROBOLOG_DEPLOYMENT_ENVIRONMENT:-development}"
+      OTEL_EXPORTER_OTLP_ENDPOINT: "${OTEL_EXPORTER_OTLP_ENDPOINT:-}"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready')",
+        ]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    ports:
+      - "${ROBOLOG_API_PORT:-8000}:8000"
+
+  migrate:
+    build: .
+    command: ["alembic", "upgrade", "head"]
+    environment:
+      ROBOLOG_DATABASE_URL: postgresql+asyncpg://robolog:robolog@postgres:5432/robolog
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  worker:
+    build: .
+    command: ["robolog-worker"]
+    environment: *robolog-environment
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  diagnosis-worker:
+    build:
+      context: .
+      args:
+        ROBOLOG_INSTALL_EXTRAS: "${ROBOLOG_DIAGNOSIS_EXTRAS:-}"
+    command: ["robolog-diagnosis-worker"]
+    environment: *robolog-environment
+    volumes:
+      - robolog-embedding-cache:/home/robolog/.cache
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  # Week 9 is opt-in: the stable PostgreSQL task-table path above remains the default.
+  redpanda:
+    profiles: ["streaming"]
+    image: docker.redpanda.com/redpandadata/redpanda:v26.2.4
+    command:
+      - redpanda
+      - start
+      - --mode=dev-container
+      - --smp=1
+      - --memory=1G
+      - --node-id=0
+      - --kafka-addr=internal://0.0.0.0:9092,external://0.0.0.0:19092
+      - --advertise-kafka-addr=internal://redpanda:9092,external://localhost:19092
+    healthcheck:
+      test: ["CMD-SHELL", "rpk cluster health --brokers redpanda:9092 | grep -q 'Healthy:.*true'"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    ports:
+      - "${ROBOLOG_REDPANDA_PORT:-19092}:19092"
+    volumes:
+      - robolog-redpanda:/var/lib/redpanda/data
+
+  redpanda-init:
+    profiles: ["streaming"]
+    image: docker.redpanda.com/redpandadata/redpanda:v26.2.4
+    command:
+      - topic
+      - create
+      - robolog.raw.v1
+      - --partitions=6
+      - --replicas=1
+      - --if-not-exists
+      - -X
+      - brokers=redpanda:9092
+    depends_on:
+      redpanda:
+        condition: service_healthy
+
+  clickhouse:
+    profiles: ["streaming"]
+    image: clickhouse/clickhouse-server:26.2-alpine
+    environment:
+      CLICKHOUSE_DB: robolog_stream
+      CLICKHOUSE_USER: robolog
+      CLICKHOUSE_PASSWORD: robolog
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+    healthcheck:
+      test: ["CMD", "clickhouse-client", "--user", "robolog", "--password", "robolog", "--query", "SELECT 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    ports:
+      - "${ROBOLOG_CLICKHOUSE_HTTP_PORT:-8123}:8123"
+    volumes:
+      - robolog-clickhouse:/var/lib/clickhouse
+      - ./infra/clickhouse/init.sql:/docker-entrypoint-initdb.d/01-robolog.sql:ro
+
+  stream-worker:
+    profiles: ["streaming"]
+    build:
+      context: .
+      args:
+        ROBOLOG_INSTALL_EXTRAS: streaming
+    command: ["robolog-stream-worker"]
+    environment:
+      ROBOLOG_REDPANDA_BROKERS: redpanda:9092
+      ROBOLOG_STREAM_TOPIC: robolog.raw.v1
+      ROBOLOG_CLICKHOUSE_URL: http://clickhouse:8123
+      ROBOLOG_CLICKHOUSE_DATABASE: robolog_stream
+      ROBOLOG_CLICKHOUSE_USER: robolog
+      ROBOLOG_CLICKHOUSE_PASSWORD: robolog
+    depends_on:
+      redpanda-init:
+        condition: service_completed_successfully
+      clickhouse:
+        condition: service_healthy
+    restart: unless-stopped
+
+  otel-collector:
+    profiles: ["observability"]
+    image: otel/opentelemetry-collector-contrib:0.132.0
+    command: ["--config=/etc/otelcol-contrib/config.yaml"]
+    volumes:
+      - ./infra/observability/otel-collector.yaml:/etc/otelcol-contrib/config.yaml:ro
+    depends_on:
+      tempo:
+        condition: service_started
+      loki:
+        condition: service_started
+    ports:
+      - "${ROBOLOG_OTLP_HTTP_PORT:-4318}:4318"
+
+  prometheus:
+    profiles: ["observability"]
+    image: prom/prometheus:v3.5.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yaml
+      - --storage.tsdb.path=/prometheus
+      - --enable-feature=exemplar-storage
+    volumes:
+      - ./infra/observability/prometheus.yaml:/etc/prometheus/prometheus.yaml:ro
+      - ./infra/observability/alerts.yaml:/etc/prometheus/alerts.yaml:ro
+      - robolog-prometheus:/prometheus
+    depends_on:
+      otel-collector:
+        condition: service_started
+
+  tempo:
+    profiles: ["observability"]
+    image: grafana/tempo:2.8.2
+    command: ["-config.file=/etc/tempo.yaml"]
+    volumes:
+      - ./infra/observability/tempo.yaml:/etc/tempo.yaml:ro
+      - robolog-tempo:/var/tempo
+
+  loki:
+    profiles: ["observability"]
+    image: grafana/loki:3.5.3
+    command: ["-config.file=/etc/loki/local-config.yaml"]
+    volumes:
+      - ./infra/observability/loki.yaml:/etc/loki/local-config.yaml:ro
+      - robolog-loki:/loki
+
+  grafana:
+    profiles: ["observability"]
+    image: grafana/grafana:12.1.0
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+    volumes:
+      - ./infra/observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - robolog-grafana:/var/lib/grafana
+    depends_on:
+      prometheus:
+        condition: service_started
+      tempo:
+        condition: service_started
+      loki:
+        condition: service_started
+    ports:
+      - "${ROBOLOG_GRAFANA_PORT:-3000}:3000"
+
+volumes:
+  robolog-postgres-vector:
+  robolog-embedding-cache:
+  robolog-postgres:
+  robolog-redpanda:
+  robolog-clickhouse:
+  robolog-prometheus:
+  robolog-tempo:
+  robolog-loki:
+  robolog-grafana:

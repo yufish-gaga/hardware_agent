@@ -1,0 +1,13 @@
+{
+  "python": "3.13.11",
+  "dataset_sha256": {
+    "datasets/generated/week6/raw_logs.jsonl": "bf1b10405c884c0e97feadd4ef65b319bef997a5e8c99a9fb757e5cf63f19cb4",
+    "datasets/generated/week6/labels.json": "bf45246d4462dcb7fc7af8e740aecff3155c03e39f9e805f9a6494c9b07b5a56",
+    "datasets/generated/week6/manifest.json": "9c81fd52fc4e4650bc5a32b91f8b63985334497ea9abcd2217f72a8b3a97cddd"
+  },
+  "baseline_tests": "98 passed",
+  "source_backup": "backups/python-rag-20261012-source.tar.gz",
+  "postgres_baseline": "not run: Docker socket OS permissions; sudo needs password",
+  "source_backup_sha256": "f750f7d365794db136f969fbfd6fcf90c0bb5d9c44bf339eea79bd0eada2dd57",
+  "replay_baseline": "evals/reports/python-rag-20261012/baseline-replay.json"
+}

@@ -1,0 +1,43 @@
+"""OpenTelemetry setup and semantic instruments shared by all services."""
+
+from .telemetry import (
+    agent_runs,
+    candidate_events,
+    configure_telemetry,
+    current_trace_fields,
+    diagnosis_duration,
+    diagnosis_queue_depth,
+    diagnosis_runs,
+    incidents,
+    ingestion_jobs,
+    instrument_fastapi,
+    knowledge_duration,
+    knowledge_retrievals,
+    model_call_identity,
+    model_calls,
+    model_tokens,
+    processing_duration,
+    processing_span,
+    tracer,
+)
+
+__all__ = [
+    "agent_runs",
+    "candidate_events",
+    "configure_telemetry",
+    "current_trace_fields",
+    "diagnosis_duration",
+    "diagnosis_queue_depth",
+    "diagnosis_runs",
+    "incidents",
+    "ingestion_jobs",
+    "instrument_fastapi",
+    "knowledge_duration",
+    "knowledge_retrievals",
+    "model_call_identity",
+    "model_calls",
+    "model_tokens",
+    "processing_duration",
+    "processing_span",
+    "tracer",
+]
